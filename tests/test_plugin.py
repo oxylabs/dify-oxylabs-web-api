@@ -158,3 +158,12 @@ def test_invalid_credentials_are_rejected_without_the_key():
 def test_missing_credentials_are_rejected():
     with pytest.raises(ToolProviderCredentialValidationError):
         OxylabsWebApiProvider()._validate_credentials({"api_key": " "})
+
+
+@respx.mock
+def test_invalid_url_error_names_the_url_sent():
+    respx.post(f"{BASE}/v1/scrape").respond(
+        400, json={"title": "INVALID_BODY_PROPERTY", "errors": [{"pointer": "#/url", "detail": "Invalid value."}]}
+    )
+    with pytest.raises(OxylabsApiError, match=r"url: Invalid value\. The URL sent was 'https://example'\."):
+        run(ScrapeTool, url="https://example")

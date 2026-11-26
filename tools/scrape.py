@@ -5,7 +5,7 @@ from dify_plugin import Tool
 from dify_plugin.entities.tool import ToolInvokeMessage
 
 from tools.common import bounded_int, country_code
-from tools.oxylabs_client import scrape_page
+from tools.oxylabs_client import OxylabsApiError, scrape_page
 
 DEFAULT_MAX_CHARACTERS = 40000
 _DEVICES = {"desktop", "mobile"}
@@ -24,13 +24,19 @@ class ScrapeTool(Tool):
             tool_parameters.get("max_characters"), "max_characters", DEFAULT_MAX_CHARACTERS, 0, 10_000_000
         )
 
-        page = scrape_page(
-            self.runtime.credentials["api_key"],
-            url,
-            render_js=bool(tool_parameters.get("render_js")),
-            location=country_code(tool_parameters.get("location")),
-            device=device,
-        )
+        try:
+            page = scrape_page(
+                self.runtime.credentials["api_key"],
+                url,
+                render_js=bool(tool_parameters.get("render_js")),
+                location=country_code(tool_parameters.get("location")),
+                device=device,
+            )
+        except OxylabsApiError as exc:
+            # The API's 400 says only "url: Invalid value"; show which URL it got.
+            if exc.status == 400:
+                raise OxylabsApiError(f"{exc} The URL sent was {url!r}.", 400, exc.request_id) from None
+            raise
 
         markdown = page["markdown"]
         truncated = 0 < max_characters < len(markdown)
