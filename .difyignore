@@ -182,3 +182,4 @@ scripts/
 .github/
 .ruff_cache/
 .python-version
+.env.example
