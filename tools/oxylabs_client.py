@@ -10,7 +10,6 @@ import httpx
 
 VERSION = "0.1.0"
 API_BASE_URL = "https://webapi.oxylabs.io"
-DASHBOARD_URL = "https://dashboard.oxylabs.io/"
 MAX_SEARCH_RESULTS = 20
 SEARCH_TIMEOUT_SECONDS = 30.0
 SYNC_SCRAPE_TIMEOUT_SECONDS = 60.0
@@ -71,7 +70,7 @@ def describe_api_error(status: int, body: dict[str, Any] | None) -> str:
         return f"Oxylabs Web API refused the request (403): the account has no access to this feature{suffix}."
     title = body.get("title") if body else None
     if status == 429 and title == "QUOTA_EXCEEDED":
-        return f"Oxylabs Web API quota is used up (429 QUOTA_EXCEEDED). Top up the plan at {DASHBOARD_URL}"
+        return "Oxylabs Web API quota is used up (429 QUOTA_EXCEEDED). Top up the plan in the Oxylabs dashboard."
     errors = body.get("errors") if body else None
     field_errors = "; ".join(
         f"{str(entry.get('pointer', '')).removeprefix('#/')}: {entry.get('detail', '')}"
