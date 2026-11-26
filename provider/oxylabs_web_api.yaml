@@ -1,0 +1,29 @@
+identity:
+  author: oxylabs
+  name: oxylabs_web_api
+  label:
+    en_US: Oxylabs Web API
+  description:
+    en_US: Search the web and fetch any page as Markdown with the Oxylabs Web API.
+  icon: icon.svg
+  icon_dark: icon-dark.svg
+  tags:
+    - search
+    - utilities
+credentials_for_provider:
+  api_key:
+    type: secret-input
+    required: true
+    label:
+      en_US: Web API key
+    placeholder:
+      en_US: Your Oxylabs Web API key
+    help:
+      en_US: Create or copy a Web API key in the Oxylabs dashboard.
+    url: https://dashboard.oxylabs.io/
+tools:
+  - tools/search.yaml
+  - tools/scrape.yaml
+extra:
+  python:
+    source: provider/oxylabs_web_api.py

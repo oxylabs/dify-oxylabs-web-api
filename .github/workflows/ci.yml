@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches:
+      - main
+    tags:
+      - "v*.*.*"
+
+concurrency:
+  group: ci-${{ github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  DIFY_CLI_VERSION: "0.6.15"
+  DIFY_CLI_SHA256: "d0a1e3b25bd6c5f6cd749cad2cf04817ea808344e6cc07a2c49bb0108019ab93"
+
+jobs:
+  test:
+    name: Lint and test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.9"
+          python-version: "3.12"
+          enable-cache: true
+
+      - run: uv sync --locked --dev
+      - run: uv run ruff check .
+      - run: uv run ruff format --check .
+      - run: uv run pytest
+
+  live:
+    name: Live test against the Oxylabs Web API
+    if: ${{ github.event_name == 'push' || github.event.pull_request.head.repo.full_name == github.repository }}
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.9"
+          python-version: "3.12"
+          enable-cache: true
+
+      - run: uv sync --locked --dev
+      - env:
+          OXYLABS_WEB_API_KEY: ${{ secrets.OXYLABS_WEB_API_KEY }}
+        run: |
+          if [ -z "$OXYLABS_WEB_API_KEY" ]; then echo "OXYLABS_WEB_API_KEY secret not set; skipping."; exit 0; fi
+          uv run pytest tests/test_live.py
+
+  package:
+    name: Build the .difypkg
+    needs: test
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+
+      - uses: astral-sh/setup-uv@68559e99cc807c1eb7e9238fd43a15bba460eec2 # v10.3.3
+        with:
+          version: "0.13.9"
+          python-version: "3.12"
+
+      - name: Install the Dify plugin CLI
+        run: |
+          curl -sSfL -o "$RUNNER_TEMP/dify" \
+            "https://github.com/langgenius/dify-plugin-daemon/releases/download/${DIFY_CLI_VERSION}/dify-plugin-linux-amd64"
+          echo "${DIFY_CLI_SHA256}  $RUNNER_TEMP/dify" | sha256sum -c -
+          chmod +x "$RUNNER_TEMP/dify"
+
+      - name: Check that manifest and pyproject versions match the tag
+        run: |
+          version=$(grep '^version:' manifest.yaml | awk '{print $2}')
+          project=$(grep '^version = ' pyproject.toml | cut -d'"' -f2)
+          client=$(grep '^VERSION = ' tools/oxylabs_client.py | cut -d'"' -f2)
+          echo "manifest $version, pyproject $project, client $client"
+          [ "$version" = "$project" ] && [ "$version" = "$client" ]
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then [ "v$version" = "${GITHUB_REF_NAME}" ]; fi
+          echo "VERSION=$version" >> "$GITHUB_ENV"
+
+      - run: '"$RUNNER_TEMP/dify" plugin package . -o "oxylabs_web_api-${VERSION}.difypkg"'
+
+      - uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: difypkg
+          path: "*.difypkg"
+
+  release:
+    name: GitHub Release
+    if: ${{ github.ref_type == 'tag' }}
+    needs: [package, live]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          name: difypkg
+      - env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create "${GITHUB_REF_NAME}" *.difypkg --repo "${GITHUB_REPOSITORY}" --title "${GITHUB_REF_NAME}" --generate-notes

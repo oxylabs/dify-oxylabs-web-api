@@ -1,0 +1,51 @@
+identity:
+  name: search
+  author: oxylabs
+  label:
+    en_US: Web Search
+description:
+  human:
+    en_US: Search the web through Oxylabs and get ranked results with titles, URLs and short descriptions.
+  llm: >-
+    Search the live web and return ranked organic results (title, URL and a short description of each).
+    Use it for anything where an out-of-date answer would be wrong: news, prices, versions, people,
+    companies, or facts after your knowledge cutoff. The descriptions are short snippets, not the page:
+    read the pages worth reading with the scrape tool.
+parameters:
+  - name: query
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: Query
+    human_description:
+      en_US: What to search for.
+    llm_description: The search query, as you would type it into a search engine.
+  - name: max_results
+    type: number
+    required: false
+    form: llm
+    default: 5
+    min: 1
+    max: 20
+    label:
+      en_US: Max results
+    human_description:
+      en_US: How many results to return (1-20).
+    llm_description: How many results to return, from 1 to 20. Defaults to 5.
+  - name: location
+    type: string
+    required: false
+    form: llm
+    label:
+      en_US: Location
+    human_description:
+      en_US: Country to search from, as a two-letter code such as US or DE. Leave empty for the default.
+    llm_description: >-
+      Optional country to search from, as an ISO 3166-1 alpha-2 code such as US, GB or DE. Results,
+      prices and availability are then the ones someone in that country would see.
+    placeholder:
+      en_US: US
+extra:
+  python:
+    source: tools/search.py

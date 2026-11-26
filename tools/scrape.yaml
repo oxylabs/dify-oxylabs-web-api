@@ -1,0 +1,74 @@
+identity:
+  name: scrape
+  author: oxylabs
+  label:
+    en_US: Scrape Page
+description:
+  human:
+    en_US: Fetch any web page through Oxylabs, including JavaScript-heavy and bot-protected ones, as Markdown.
+  llm: >-
+    Fetch a web page and return its content as Markdown. It goes through Oxylabs' anti-bot layer, so it
+    works on pages where a plain HTTP fetch gets a block page or a consent wall. Use it whenever you have
+    a URL and need what is on it. If a page comes back empty, call it again with render_js set to true.
+parameters:
+  - name: url
+    type: string
+    required: true
+    form: llm
+    label:
+      en_US: URL
+    human_description:
+      en_US: The page to fetch, starting with http:// or https://.
+    llm_description: The absolute http(s) URL of the page to fetch.
+  - name: render_js
+    type: boolean
+    required: false
+    form: llm
+    default: false
+    label:
+      en_US: Render JavaScript
+    human_description:
+      en_US: Run the page's JavaScript before reading it. Needed for pages that load their content in the browser. Slower.
+    llm_description: >-
+      Set to true to run the page's JavaScript before reading it. Needed for pages that render
+      client-side and come back empty otherwise. Slower, so try without it first.
+  - name: location
+    type: string
+    required: false
+    form: llm
+    label:
+      en_US: Location
+    human_description:
+      en_US: Country to fetch the page from, as a two-letter code such as US or DE. Leave empty for the default.
+    llm_description: Optional country to fetch the page from, as an ISO 3166-1 alpha-2 code such as US or DE.
+    placeholder:
+      en_US: US
+  - name: device
+    type: select
+    required: false
+    form: form
+    default: desktop
+    options:
+      - value: desktop
+        label:
+          en_US: Desktop
+      - value: mobile
+        label:
+          en_US: Mobile
+    label:
+      en_US: Device
+    human_description:
+      en_US: Whether to fetch the desktop or the mobile version of the page.
+  - name: max_characters
+    type: number
+    required: false
+    form: form
+    default: 40000
+    min: 0
+    label:
+      en_US: Max characters
+    human_description:
+      en_US: Cut the page's Markdown at this many characters so it fits the model's context. 0 returns the whole page.
+extra:
+  python:
+    source: tools/scrape.py
