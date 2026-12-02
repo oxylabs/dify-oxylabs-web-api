@@ -23,7 +23,7 @@ Source code: https://github.com/oxylabs/dify-oxylabs-web-api
 
 ## Setup
 
-1. Get a Web API key in the [Oxylabs dashboard](https://dashboard.oxylabs.io/).
+1. Get a Web API key in the [Oxylabs dashboard](https://dashboard.oxylabs.io/?utm_source=github&utm_medium=referral&utm_content=dify-oxylabs-web-api&groupid=877).
 2. In Dify, install **Oxylabs Web API** from the Marketplace.
 3. Open the plugin under **Tools**, authorize it, and paste the key into **Web API key**. Dify checks the key when you save it, and rejects an invalid key with a message.
 
