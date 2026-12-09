@@ -8,7 +8,7 @@ from typing import Any
 
 import httpx
 
-VERSION = "0.1.0"
+VERSION = "0.1.1"
 API_BASE_URL = "https://webapi.oxylabs.io"
 MAX_SEARCH_RESULTS = 20
 SEARCH_TIMEOUT_SECONDS = 30.0

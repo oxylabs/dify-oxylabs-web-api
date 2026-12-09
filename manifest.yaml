@@ -1,11 +1,11 @@
-version: 0.1.0
+version: 0.1.1
 type: plugin
 author: oxylabs
 name: oxylabs_web_api
 label:
   en_US: Oxylabs Web API
 description:
-  en_US: Search the web and fetch any page as Markdown, including JavaScript-heavy and bot-protected ones, with the Oxylabs Web API.
+  en_US: Search the web and fetch any page as Markdown, including JavaScript-heavy and complex ones, with the Oxylabs Web API.
 icon: icon.svg
 icon_dark: icon-dark.svg
 tags:

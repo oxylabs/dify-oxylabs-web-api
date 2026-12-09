@@ -5,10 +5,11 @@ identity:
     en_US: Scrape Page
 description:
   human:
-    en_US: Fetch any web page through Oxylabs, including JavaScript-heavy and bot-protected ones, as Markdown.
+    en_US: Fetch any web page through Oxylabs, including JavaScript-heavy and complex ones, as Markdown.
   llm: >-
-    Fetch a web page and return its content as Markdown. It goes through Oxylabs' anti-bot layer, so it
-    works on pages where a plain HTTP fetch gets a block page or a consent wall. Use it whenever you have
+    Fetch a web page and return its content as Markdown. Oxylabs handles CAPTCHAs, JavaScript rendering and
+    browser parameter configuration, so it returns the content of pages that plain HTTP clients can't
+    load reliably, where a plain fetch comes back empty or incomplete. Use it whenever you have
     a URL and need what is on it. If a page comes back empty, call it again with render_js set to true.
 parameters:
   - name: url
