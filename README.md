@@ -10,7 +10,7 @@
   <a href="https://www.youtube.com/@oxylabs"><img src="https://img.shields.io/badge/%E2%96%B6%EF%B8%8F_YouTube-FF0000?style=for-the-badge" alt="YouTube"></a>
 </p>
 
-Search the web and read any page from your Dify agents and workflows with the [Oxylabs Web API](https://oxylabs.io/products/web-api?utm_source=github&utm_medium=referral&utm_content=dify-oxylabs-web-api&groupid=877). Pages are fetched through Oxylabs' anti-bot layer, so JavaScript-heavy and bot-protected sites come back as clean Markdown instead of a block page.
+Search the web and read any page from your Dify agents and workflows with the [Oxylabs Web API](https://oxylabs.io/products/web-api?utm_source=github&utm_medium=referral&utm_content=dify-oxylabs-web-api&groupid=877). CAPTCHA handling, JavaScript rendering and browser parameter configuration are included, so JavaScript-heavy and complex sites come back as clean Markdown.
 
 Source code: https://github.com/oxylabs/dify-oxylabs-web-api
 
@@ -37,8 +37,8 @@ up on the live web. This plugin gives it two tools that can: one that searches t
 ranked results, and one that loads a single URL and returns its content as Markdown an LLM can read.
 
 Both run on the Oxylabs Web API, so the request leaves from a residential proxy in the country you
-pick and comes back parsed. Pages that block plain HTTP clients, or that build themselves with
-JavaScript, still return usable content.
+pick and comes back parsed. Pages that plain HTTP clients can't load reliably, or that build themselves
+with JavaScript, still return usable content.
 
 ## Tools
 
@@ -111,8 +111,8 @@ Failed requests are not retried automatically, and error messages never include 
 
 ## Why choose Oxylabs?
 
-- **Gets through anti-bot defenses:** CAPTCHA handling, JavaScript rendering and AI-driven
-  fingerprinting are included, so pages come back as content instead of a block page.
+- **Improves web access reliability:** CAPTCHA handling, JavaScript rendering and browser
+  parameter configuration included, so pages come back as content.
 - **Built-in proxy management:** a 177M+ rotating proxy pool across 195 countries, with no IPs for
   you to rotate or retire.
 - **LLM-ready output:** Markdown by default, so pages drop straight into a prompt or a knowledge
@@ -130,9 +130,9 @@ Free trials are subject to approval and involve no upfront commitment.
 
 ### What does the plugin add that Dify doesn't have?
 
-Live web access with proxy rotation and anti-bot handling. Dify's own nodes can call a URL, but
-they request it directly from your Dify instance, with no proxy, no country targeting and no
-rendering, so protected and JavaScript-heavy pages fail.
+Live web access with proxy rotation, CAPTCHA handling and JavaScript rendering. Dify's own nodes
+can call a URL, but they request it directly from your Dify instance, with no proxy, no country
+targeting and no rendering, so complex and JavaScript-heavy pages come back empty or incomplete.
 
 ### Does it work on self-hosted Dify?
 
